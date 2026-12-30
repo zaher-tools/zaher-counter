@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zaher Counter</title>
+<meta name="description" content="Count medicine boxes from a photo, by lot and expiry. Developed by Zaher Alshehri.">
+<meta name="author" content="Zaher Alshehri">
+<meta name="theme-color" content="#08705f">
+<meta name="apple-mobile-web-app-title" content="Zaher Counter">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1512);--ink:light-dark(#0f1f1b,#eef7f3);--soft:light-dark(#50625c,#a5bab2);--line:light-dark(#d3dfda,#26403a);--blue:light-dark(#08705f,#0a5c4f);--red:light-dark(#c2182b,#ff8a94);--ok:light-dark(#08705f,#5fe39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip}
+.w{max-width:760px;margin:auto;padding:16px}
+button,.b{font:inherit;font-weight:600;min-height:48px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+:focus-visible,input:focus-visible+.b{outline:3px solid #ffb300;outline-offset:2px}
+[hidden]{display:none!important}bdi{direction:ltr;unicode-bidi:isolate}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--blue);color:#fff}h1{font-size:24px;margin:0;line-height:1.2}
+#hd{display:flex;align-items:center;justify-content:space-between;gap:12px}#new{background:#fff;border-color:#fff;color:#08705f;font-weight:700}
+#top{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:8px 0 14px}
+#total{font-size:84px;font-weight:700;line-height:1}#sum{text-align:end;font-size:16px}
+.go{display:grid;grid-template-columns:3fr 2fr;gap:10px}.go input{position:absolute;opacity:0;width:1px;height:1px}
+.go .b{min-height:56px;border-color:#fff;color:#fff}.go .m{background:#25d366;border-color:#25d366;color:#06271f;font-size:18px}
+#bar{height:8px;background:#ffffff40;border-radius:4px;margin-top:14px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#25d366}
+#msg{margin:10px 0 0;min-height:25px}
+</style>
+<header><div class="w"><div id="hd"><h1>Zaher Counter</h1><button id="new">New item</button></div>
+<div id="top"><div id="total">0</div><div id="sum">boxes</div></div>
+<div class="go"><span><input type="file" id="cam" accept="image/*" capture="environment"><label class="b m" for="cam" style="width:100%" id="camL">Take photo</label></span><span><input type="file" id="pick" accept="image/*" multiple><label class="b" for="pick" style="width:100%">Gallery</label></span></div>
+<div id="bar" hidden><i></i></div><p id="msg" role="status">Keep the small square code on each box facing the camera.</p></div></header>
+<style>
+#warn{border:2px solid var(--red);border-radius:12px;padding:12px 14px;margin:0 0 16px}#warn b{color:var(--red)}
+.g{margin-bottom:26px}.g h2{font-size:16px;margin:0;border-top:4px solid var(--ink);padding:10px 0}
+label.f{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+input[type=text]{font:inherit;font-size:20px;font-weight:700;width:104px;min-height:48px;text-align:center;color:inherit;background:transparent;border:1.5px solid var(--soft);border-radius:10px}
+.u{padding:0 0 12px}.u.need input{border:3px solid var(--red)}.u small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.l{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:10px}
+.l b{font-size:22px;line-height:1.2;overflow-wrap:anywhere}.l p{margin:0;color:var(--soft)}.l .x{color:var(--red);font-weight:600}
+.n{display:flex;align-items:center;gap:6px;flex:none}.n strong{font-size:28px;line-height:1;min-width:48px;text-align:center}.n button{width:44px;min-height:44px;padding:0;font-size:22px}
+.v{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 10px;align-items:center}.v>span{color:var(--soft);font-weight:600}.v small{display:block;font-size:14px;line-height:1.35;color:var(--soft)}.v small.x{color:var(--red)}.v .big{font-size:28px}
+.e{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding-top:4px}.e label.f{gap:8px}.e input[type=text]{width:72px}
+.c{background:var(--blue);color:#fff;border-color:var(--blue);min-width:96px;flex:none}.c.done{background:transparent;color:var(--ok);border-color:var(--ok)}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.act button{flex:1 1 140px}
+canvas{width:100%;height:auto;border-radius:10px;display:block}h3{font-size:18px;margin:24px 0 4px}.k{color:var(--soft);margin:0 0 10px}
+#paste{position:fixed;inset:auto 0 0;background:var(--bg);border-top:4px solid var(--ok);padding:12px 16px 20px}textarea{width:100%;font:16px/1.5 monospace;background:transparent;color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px}
+</style>
+<style>
+#tip,#up{border:2px solid var(--ok);border-radius:12px;padding:12px 14px;margin:0 0 16px}#tip p{margin:0 0 10px}
+#foot{text-align:center;margin:28px 0 12px}#by{text-align:center;font-size:14px;color:var(--soft);margin:20px 0 8px}#up{display:block;width:100%;background:var(--blue);color:#fff}
+</style>
+<main class="w"><button id="up" hidden>New version. Tap to update</button>
+<div id="tip" hidden><p id="how"></p><button id="add" hidden>Add to phone</button> <button id="ok">OK, hide this</button></div>
+<div id="warn" hidden></div><div id="list"></div>
+<div class="act" id="act" hidden><button id="undo">Undo last photo</button></div>
+<div id="paste" hidden><label for="txt">This app blocked copy. Hold the text to copy it:</label><textarea id="txt" rows="2" readonly></textarea></div>
+<section id="see" hidden><h3>Last photo</h3><p class="k">Green frame: counted. Red frame with ?: a code that was not read. No frame: not counted. Move closer and take one more photo.</p><canvas id="cv"></canvas></section>
+<p id="foot" hidden><button id="put">Add to phone</button></p>
+<p id="by">Developed by Zaher Alshehri</p>
+</main>
+<script>
+// DataMatrix ECC200 reader: finds every code in a photo and decodes it. No library needed.
+function makeReader(){
+const CM=.25;
+// Grid size: [data bytes, repair bytes]. 12 and 14 are left out: too small to hold a drug number
+const SZ={16:[12,12],18:[18,14],20:[22,18],22:[30,20],24:[36,24],26:[44,28],32:[62,36],36:[86,42],40:[114,48],44:[144,56],48:[174,68]};
+const EX=new Uint8Array(512),LG=new Uint8Array(256);
+for(let i=0,x=1;i<255;i++){EX[i]=EX[i+255]=x;LG[x]=i;x<<=1;if(x&256)x^=0x12d}
+const mul=(a,b)=>a&&b?EX[LG[a]+LG[b]]:0,inv=a=>EX[255-LG[a]];
+// Reed-Solomon error correction (Berlekamp-Massey)
+function rs(cw,ne){
+  const n=cw.length,S=[];let bad=0;
+  for(let i=1;i<=ne;i++){let s=0;for(let j=0;j<n;j++)s=mul(s,EX[i])^cw[j];S.push(s);bad|=s}
+  if(!bad)return 0;
+  let C=[1],B=[1],L=0,m=1,b=1;
+  for(let k=0;k<ne;k++){
+    let d=S[k];for(let i=1;i<=L;i++)d^=mul(C[i]||0,S[k-i]);
+    if(!d){m++;continue}
+    const T=C.slice(),c=mul(d,inv(b));
+    for(let i=0;i<B.length;i++)C[i+m]=(C[i+m]||0)^mul(c,B[i]);
+    for(let i=0;i<C.length;i++)C[i]=C[i]||0;
+    if(2*L<=k){L=k+1-L;B=T;b=d;m=1}else m++;
+  }
+  if(L>ne/2)return -1;
+  const O=[];for(let i=0;i<ne;i++){let s=0;for(let j=0;j<=Math.min(i,L);j++)s^=mul(C[j]||0,S[i-j]);O.push(s)}
+  let f=0;
+  for(let p=0;p<n;p++){
+    const e=n-1-p,xi=EX[(255-e%255)%255];
+    let v=0;for(let i=L;i>=0;i--)v=mul(v,xi)^(C[i]||0);
+    if(v)continue;
+    let o=0;for(let i=ne-1;i>=0;i--)o=mul(o,xi)^O[i];
+    let q=0;for(let i=1;i<=L;i+=2){let t=C[i]||0;for(let z=1;z<i;z++)t=mul(t,xi);q^=t}
+    if(!q)return -1;
+    cw[p]^=mul(o,inv(q));f++;
+  }
+  return f===L?f:-1;
+}
+// Standard module placement
+const PL={};
+function place(n){
+  if(PL[n])return PL[n];
+  const a=new Int32Array(n*n).fill(-1);let k=0;
+  const M=(r,c,b)=>{if(r<0){r+=n;c+=4-(n+4)%8}if(c<0){c+=n;r+=4-(n+4)%8}a[r*n+c]=k*8+b};
+  const U=(r,c)=>{M(r-2,c-2,0);M(r-2,c-1,1);M(r-1,c-2,2);M(r-1,c-1,3);M(r-1,c,4);M(r,c-2,5);M(r,c-1,6);M(r,c,7);k++};
+  const Q=l=>{l.forEach(([r,c],i)=>M(r,c,i));k++};
+  let r=4,c=0;
+  do{
+    if(r===n&&c===0)Q([[n-1,0],[n-1,1],[n-1,2],[0,n-2],[0,n-1],[1,n-1],[2,n-1],[3,n-1]]);
+    if(r===n-2&&c===0&&n%4)Q([[n-3,0],[n-2,0],[n-1,0],[0,n-4],[0,n-3],[0,n-2],[0,n-1],[1,n-1]]);
+    if(r===n-2&&c===0&&n%8===4)Q([[n-3,0],[n-2,0],[n-1,0],[0,n-2],[0,n-1],[1,n-1],[2,n-1],[3,n-1]]);
+    if(r===n+4&&c===2&&!(n%8))Q([[n-1,0],[n-1,n-1],[0,n-3],[0,n-2],[0,n-1],[1,n-3],[1,n-2],[1,n-1]]);
+    do{if(r<n&&c>=0&&a[r*n+c]<0)U(r,c);r-=2;c+=2}while(r>=0&&c<n);
+    r++;c+=3;
+    do{if(r>=0&&c<n&&a[r*n+c]<0)U(r,c);r+=2;c-=2}while(r<n&&c>=0);
+    r+=3;c++;
+  }while(r<n||c<n);
+  return PL[n]=a;
+}
+function text(d){
+  let o='',i=0,up=0;const G='\x1d';
+  const A3=['','!"#$%&\'()*+,-./:;<=>?@[\\]^_'];
+  while(i<d.length){
+    const c=d[i++];
+    if(c===129)break;
+    if(c<=128){o+=String.fromCharCode(c-1+up);up=0}
+    else if(c<230)o+=String(c-130).padStart(2,'0');
+    else if(c===232)o+=G;
+    else if(c===235)up=128;
+    else if(c===230||c===239||c===238){
+      let sh=0;const low=c===239;
+      while(i+1<d.length&&d[i]!==254){
+        let v=d[i]*256+d[i+1]-1;i+=2;
+        for(const u of[Math.floor(v/1600),Math.floor(v/40)%40,v%40]){
+          if(c===238){o+=u<4?'\r*> '[u]:u<14?String.fromCharCode(44+u):String.fromCharCode(51+u);continue}
+          if(sh===0){if(u<3)sh=u+1;else if(u===3)o+=' ';else if(u<14)o+=String.fromCharCode(44+u);else o+=String.fromCharCode((low?83:51)+u)}
+          else{if(sh===1)o+=String.fromCharCode(u);
+            else if(sh===2){if(u<27)o+=A3[1][u];else if(u===27)o+=G}
+            else o+=low&&u>0&&u<27?String.fromCharCode(64+u):String.fromCharCode(96+u);
+            sh=0}
+        }
+      }
+      if(d[i]===254)i++;
+    }else if(c===240){
+      out:while(i<d.length){const b=(d[i]<<16)|((d[i+1]||0)<<8)|(d[i+2]||0);
+        for(let k=0;k<4;k++){const u=(b>>(18-6*k))&63;if(u===31){i+=Math.min(3,k+1);break out}o+=String.fromCharCode(u&32?u:u|64)}i+=3}
+    }else if(c===231){
+      const un=(v,p)=>{const t=v-((149*p)%255+1);return t<0?t+256:t};
+      let l=un(d[i],i+1);i++;if(l===0)l=d.length-i;else if(l>249){l=(l-249)*250+un(d[i],i+1);i++}
+      while(l-->0&&i<d.length){o+=String.fromCharCode(un(d[i],i+1));i++}
+    }
+  }
+  return o;
+}
+function blobs(g,W,H){
+  const I=new Int32Array((W+1)*(H+1));
+  const integ=a=>{for(let y=0;y<H;y++){let s=0;for(let x=0;x<W;x++){s+=a[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+s}}};
+  const box=(x,y,r)=>{const x0=Math.max(0,x-r),y0=Math.max(0,y-r),x1=Math.min(W,x+r+1),y1=Math.min(H,y+r+1);
+    return[I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0],(x1-x0)*(y1-y0)]};
+  let m=new Uint8Array(W*H);
+  const step=f=>{const o=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)o[y*W+x]=f(x,y);m=o;integ(m)};
+  integ(g);
+  step((x,y)=>{const[s,a]=box(x,y,7);return Math.abs(g[y*W+x]-s/a)>16?1:0});
+  step((x,y)=>box(x,y,2)[0]>0?1:0);
+  step((x,y)=>{const[s,a]=box(x,y,2);return s===a?1:0});
+  const base=m,L=[],st=new Int32Array(W*H);
+  // Wider openings cut off text that touches the code
+  for(const r of[8,13,18]){
+  m=base;integ(m);
+  step((x,y)=>{const[s,a]=box(x,y,r);return s>a*.985?1:0});
+  step((x,y)=>box(x,y,r)[0]>0?1:0);
+  for(let p=0;p<W*H;p++)if(m[p]){
+    let n=0,q=0,x0=W,x1=0,y0=H,y1=0;st[n++]=p;m[p]=0;
+    while(q<n){const v=st[q++],x=v%W,y=(v-x)/W;
+      if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      if(x&&m[v-1]){m[v-1]=0;st[n++]=v-1}if(x<W-1&&m[v+1]){m[v+1]=0;st[n++]=v+1}
+      if(y&&m[v-W]){m[v-W]=0;st[n++]=v-W}if(y<H-1&&m[v+W]){m[v+W]=0;st[n++]=v+W}}
+    const w=x1-x0+1,h=y1-y0+1;
+    if(w>=20&&h>=20&&w<=130&&h<=130&&w/h<1.7&&h/w<1.7)L.push([(x0+x1)/2,(y0+y1)/2,Math.max(w,h),w,h]);
+  }
+  }
+  return L;
+}
+function shrink(g,W,H,f){
+  const w=Math.floor(W/f),h=Math.floor(H/f),o=new Uint8Array(w*h);
+  for(let y=0;y<h;y++){const a=Math.floor(y*f),b=Math.max(a+1,Math.floor((y+1)*f));
+    for(let x=0;x<w;x++){const c=Math.floor(x*f),d=Math.max(c+1,Math.floor((x+1)*f));let s=0;
+      for(let j=a;j<b;j++)for(let i=c;i<d;i++)s+=g[j*W+i];o[y*w+x]=s/((b-a)*(d-c))}}
+  return[o,w,h];
+}
+const px=(g,W,H,x,y)=>{x-=.5;y-=.5;if(x<0)x=0;if(y<0)y=0;if(x>W-1.01)x=W-1.01;if(y>H-1.01)y=H-1.01;
+  const i=x|0,j=y|0,u=x-i,v=y-j,p=j*W+i;return(g[p]*(1-u)+g[p+1]*u)*(1-v)+(g[p+W]*(1-u)+g[p+W+1]*u)*v};
+// unit square -> quad (tl,tr,br,bl)
+function homo(q){
+  const[x0,y0,x1,y1,x2,y2,x3,y3]=q,a=x1-x2,b=x3-x2,c=x0-x1+x2-x3,d=y1-y2,e=y3-y2,f=y0-y1+y2-y3,D=a*e-b*d;
+  const g=(c*e-b*f)/D,h=(a*f-c*d)/D;
+  return[x1-x0+g*x1,x3-x0+h*x3,x0,y1-y0+g*y1,y3-y0+h*y3,y0,g,h];
+}
+function score(g,W,H,q,N){
+  const m=homo(q);let dk=0,lt=0,nd=0,nl=0;
+  const at=(c,r)=>{const u=c/N,v=r/N,z=m[6]*u+m[7]*v+1;return px(g,W,H,(m[0]*u+m[1]*v+m[2])/z,(m[3]*u+m[4]*v+m[5])/z)};
+  for(let i=0;i<N;i++){
+    dk+=at(.5,i+.5)+at(i+.5,N-.5);nd+=2;
+    lt+=at(-.6,i+.5)+at(i+.5,N+.6);nl+=2;
+    let v=at(i+.5,.5);if(i%2)(lt+=2*v,nl+=2);else(dk+=2*v,nd+=2);
+    v=at(N-.5,i+.5);if(i%2)(dk+=2*v,nd+=2);else(lt+=2*v,nl+=2);
+  }
+  return lt/nl-dk/nd;
+}
+// Same idea without knowing the module count: dark just inside the frame, white just outside
+function frame(g,W,H,q){
+  const m=homo(q),at=(u,v)=>{const z=m[6]*u+m[7]*v+1;return px(g,W,H,(m[0]*u+m[1]*v+m[2])/z,(m[3]*u+m[4]*v+m[5])/z)};
+  let s=0;const n=24;
+  for(let i=0;i<n;i++){const t=(i+.5)/n;
+    s+=2*(at(-.03,t)-at(.02,t))+2*(at(t,1.03)-at(t,.98))+at(t,-.03)-at(t,.02)+at(1.03,t)-at(.98,t)}
+  return s/n/6;
+}
+// How well the two dotted sides alternate for a given module count
+function dots(g,W,H,q,N){
+  const m=homo(q),at=(u,v)=>{const z=m[6]*u+m[7]*v+1;return px(g,W,H,(m[0]*u+m[1]*v+m[2])/z,(m[3]*u+m[4]*v+m[5])/z)};
+  let s=0;for(let i=0;i<N;i++){const t=(i+.5)/N;s+=(i%2?1:-1)*(at(t,.5/N)-at(1-.5/N,t))}
+  return s/N/2;
+}
+const MOVES=[[0,2,4,6],[1,3,5,7],[0,2],[1,3],[2,4],[3,5],[4,6],[5,7],[6,0],[7,1],[0],[1],[2],[3],[4],[5],[6],[7]];
+// Rows and columns with almost no dark spots. Printed text has empty gaps between lines, a real code does not
+function gaps(g,W,H,q,N){
+  const m=homo(q),V=[];let a=0;
+  for(let r=1;r<N-1;r++)for(let c=1;c<N-1;c++){const u=(c+.5)/N,v=(r+.5)/N,z=m[6]*u+m[7]*v+1,p=px(g,W,H,(m[0]*u+m[1]*v+m[2])/z,(m[3]*u+m[4]*v+m[5])/z);V.push(p);a+=p}
+  a/=V.length;const n=N-2,R=new Array(n).fill(0),C=new Array(n).fill(0);
+  V.forEach((p,i)=>{if(p<a){R[i/n|0]++;C[i%n]++}});
+  return[...R,...C].filter(k=>k/n<.2||k/n>.85).length/n/2;
+}
+// Move the four corners in small steps for as long as the value goes up
+function climb(q,value,steps,rounds){
+  q=q.slice();let s=value(q);
+  for(const d of steps)for(let it=0;it<rounds;it++){let ch=0;
+    for(const G of MOVES)for(const e of[d,-d]){
+      for(const k of G)q[k]+=e;const t=value(q);
+      if(t>s+.01){s=t;ch=1}else for(const k of G)q[k]-=e}
+    if(!ch)break}
+  return[s,q];
+}
+const fit=(g,W,H,q,N,mod)=>climb(q,v=>score(g,W,H,v,N),[.9,.45,.2,.1].map(k=>k*mod),6);
+// Only accept a real GS1 drug code: (01) + 14 digits with a correct check digit
+function gs1(t){
+  const m=/^\x1d?01(\d{14})(?=\d\d)/.exec(t);if(!m)return false;
+  let s=0;for(let i=0;i<13;i++)s+=+m[1][i]*(i%2?1:3);
+  return (10-s%10)%10===+m[1][13]&&!/[^\x1d\x20-\x7e]/.test(t);
+}
+function spread(g,W,H,q,N){
+  const m=homo(q);let a=0,b=0;const V=[];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const u=(c+.5)/N,v=(r+.5)/N,z=m[6]*u+m[7]*v+1;const p=px(g,W,H,(m[0]*u+m[1]*v+m[2])/z,(m[3]*u+m[4]*v+m[5])/z);V.push(p);a+=p}
+  a/=V.length;for(const v of V)b+=(v-a)*(v-a);return Math.sqrt(b/V.length);
+}
+// Share of border modules (solid L + dotted sides + white margin) that have the right colour
+function border(g,W,H,q,N){
+  const m=homo(q),at=(c,r)=>{const u=c/N,v=r/N,z=m[6]*u+m[7]*v+1;return px(g,W,H,(m[0]*u+m[1]*v+m[2])/z,(m[3]*u+m[4]*v+m[5])/z)};
+  let a=0,n=0;for(let y=1;y<N;y+=2)for(let x=1;x<N;x+=2){a+=at(x+.5,y+.5);n++}a/=n;
+  let L=0,T=0,M=0;
+  for(let i=0;i<N;i++){L+=(at(.5,i+.5)<a)+(at(i+.5,N-.5)<a);M+=(at(-1,i+.5)>a)+(at(i+.5,N+1)>a)+(at(i+.5,-1)>a)+(at(N+1,i+.5)>a);
+    if(i){T+=(at(i+.5,.5)>at(i-.5,.5))===(i%2===1);T+=(at(N-.5,i+.5)<at(N-.5,i-.5))===(i%2===1)}}
+  return[L/2/N,T/2/(N-1),M/4/N];
+}
+const may=b=>b[0]>=.6&&b[1]>=.65&&b[2]>=.7,looks=b=>b[0]>=.66&&b[1]>=.8&&b[2]>=.9;
+// A spot that was not read is marked only if it is surely a code and not printed text
+const isCode=o=>!!o.b&&o.n>=18&&may(o.b)&&((looks(o.b)&&o.g<=.12)||(o.b[1]>=.7&&o.b[2]>=.97&&o.g<.095)||o.g<=.03);
+const tune=(g,W,H,q,N,mod)=>climb(q,v=>spread(g,W,H,v,N)*2+score(g,W,H,v,N)*.5,[.3*mod,.12*mod],4)[1];
+function decode(g,W,H,q,N){
+  const m=homo(q),V=new Float32Array(N*N);
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){let s=0;
+    for(const[a,b,w]of[[.5,.5,2],[.3,.5,1],[.7,.5,1],[.5,.3,1],[.5,.7,1]]){const u=(c+a)/N,v=(r+b)/N,z=m[6]*u+m[7]*v+1;s+=w*px(g,W,H,(m[0]*u+m[1]*v+m[2])/z,(m[3]*u+m[4]*v+m[5])/z)}
+    V[r*N+c]=s/6}
+  const R=N>=32?2:1,n=N-2*R,b=N/R,[nd,ne]=SZ[N],pl=place(n);
+  const srt=Float32Array.from(V).sort(),mid=(srt[N*N*.1|0]+srt[N*N*.9|0])/2;
+  for(const k of[0,.4,.8,1.3,2])for(const loc of[0,.5,1])for(const bi of[0,-7,7]){
+    const S=new Float32Array(N*N);
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+      const v=V[r*N+c];let s=0;for(const[y,x]of[[0,1],[0,-1],[1,0],[-1,0]]){const a=r+y,d=c+x;s+=a<0||d<0||a>=N||d>=N?srt[N*N*.9|0]:V[a*N+d]}
+      let t=mid;
+      if(loc){let l=0,cn=0;for(let y=-3;y<4;y++)for(let x=-3;x<4;x++){const a=r+y,d=c+x;if(a>=0&&d>=0&&a<N&&d<N){l+=V[a*N+d];cn++}}t=mid*(1-loc)+loc*l/cn}
+      S[r*N+c]=v+k*(v-s/4)-t-bi;}
+    const cw=new Uint8Array(nd+ne);
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){const p=pl[r*n+c];if(p<0||p>>3>=nd+ne)continue;
+      const rr=r+1+2*Math.floor(r/(b-2)),cc=c+1+2*Math.floor(c/(b-2));if(S[rr*N+cc]<0)cw[p>>3]|=128>>(p&7)}
+    const e=rs(cw,ne);
+    if(e>=0){const t=text(cw.subarray(0,nd));if(gs1(t))return t}
+  }
+  return null;
+}
+const side=q=>Math.hypot(q[2]-q[0],q[3]-q[1]);
+let lastN=0;                       // module count of the last code read: tried first
+const PC=200;                      // working size of one crop, in pixels
+
+// Cut a square around a spot and bring it to PC pixels
+function crop(g,W,H,cx,cy,span){
+  const f=PC/span,ss=Math.max(1,Math.round(1/f)),o=new Uint8Array(PC*PC);
+  for(let y=0;y<PC;y++)for(let x=0;x<PC;x++){let s=0;
+    for(let j=0;j<ss;j++)for(let i=0;i<ss;i++)s+=px(g,W,H,cx+(x+(i+.5)/ss-PC/2)/f,cy+(y+(j+.5)/ss-PC/2)/f);
+    o[y*PC+x]=s/ss/ss}
+  return o;
+}
+// Main tilt of the lines in a crop, -45 to 44 degrees
+function tilt(o){
+  const h=new Float64Array(90);
+  for(let y=1;y<PC-1;y++)for(let x=1;x<PC-1;x++){const p=y*PC+x,a=o[p+1]-o[p-1],b=o[p+PC]-o[p-PC],m=a*a+b*b;
+    if(m>400)h[((Math.round(Math.atan2(b,a)*180/Math.PI)%90)+90)%90]+=Math.sqrt(m)}
+  let best=0,at=0;for(let i=0;i<90;i++){let s=0;for(let d=-3;d<=3;d++)s+=h[(i+d+90)%90]*(4-Math.abs(d));if(s>best){best=s;at=i}}
+  return at>=45?at-90:at;
+}
+// Find squares with two solid dark sides that meet (the L of a DataMatrix) and white around them
+function corners(o,deg){
+  const C=Math.cos(deg*Math.PI/180),S=Math.sin(deg*Math.PI/180),h=PC/2,r=new Uint8Array(PC*PC);
+  for(let y=0;y<PC;y++)for(let x=0;x<PC;x++){const u=x+.5-h,v=y+.5-h;r[y*PC+x]=px(o,PC,PC,h+u*C-v*S,h+u*S+v*C)}
+  const w=PC+1,cx=new Int32Array(w*w),cy=new Int32Array(w*w); // running sums along rows and down columns
+  for(let y=0;y<PC;y++)for(let x=0;x<PC;x++){const v=r[y*PC+x];cx[y*w+x+1]=cx[y*w+x]+v;cy[(y+1)*w+x]=cy[y*w+x]+v}
+  const row=(y,a,b)=>(cx[y*w+b]-cx[y*w+a])/(b-a),col=(x,a,b)=>(cy[b*w+x]-cy[a*w+x])/(b-a),found=[];
+  for(let z=PC*.3;z<PC*.93;z*=1.045){
+    const n=Math.round(z),g=Math.max(2,Math.round(z/22)),t=Math.max(1,Math.round(z/50));
+    for(let y=g;y+n+g<PC;y+=2)for(let x=g;x+n+g<PC;x+=2){
+      const a=x,b=x+n,c=y,d=y+n;
+      const L=col(a-g,c,d)-col(a+t,c,d),R=col(b+g-1,c,d)-col(b-1-t,c,d),T=row(c-g,a,b)-row(c+t,a,b),B=row(d+g-1,a,b)-row(d-1-t,a,b);
+      if((L>18)+(R>18)+(T>18)+(B>18)<2)continue;
+      // which corner is the solid one: bottom-left, bottom-right, top-right, top-left
+      const k=[Math.min(L,B)+.35*Math.min(T,R),Math.min(R,B)+.35*Math.min(T,L),Math.min(R,T)+.35*Math.min(L,B),Math.min(L,T)+.35*Math.min(R,B)];
+      let m=0;for(let i=1;i<4;i++)if(k[i]>k[m])m=i;
+      if(k[m]>18)found.push([k[m]*n,a,c,n,m]); // long lines count more than short ones
+    }
+  }
+  found.sort((p,q)=>q[0]-p[0]);
+  const keep=[];
+  for(const f of found){if(keep.length>=7)break;
+    if(!keep.some(k=>k[4]===f[4]&&Math.abs(k[1]-f[1])+Math.abs(k[2]-f[2])<f[3]*.07&&Math.abs(k[3]/f[3]-1)<.06))keep.push(f)}
+  return keep.map(([,a,c,n,m])=>{
+    const P=[[a,c],[a+n,c],[a+n,c+n],[a,c+n]].map(([x,y])=>{const u=x-h,v=y-h;return[h+u*C-v*S,h+u*S+v*C]});
+    // turn the corners so that the solid one is bottom-left
+    const turn=[0,3,2,1][m];return[0,1,2,3].flatMap(i=>P[(i+turn)%4])});
+}
+// Is the middle of a spot lighter than what is around it? Then it is a white code on a dark box
+function white(g,W,H,cx,cy,sz){
+  let a=0;const ring=[];
+  for(let i=0;i<20;i++){const t=(i+.5)/20-.5;
+    for(let j=0;j<20;j++)a+=px(g,W,H,cx+t*sz*.8,cy+((j+.5)/20-.5)*sz*.8);
+    for(const k of[-.62,.62])ring.push(px(g,W,H,cx+t*sz,cy+k*sz),px(g,W,H,cx+k*sz,cy+t*sz))}
+  // the middle value of the ring ignores shadows between boxes
+  return a/400>ring.sort((p,q)=>p-q)[40]+6;
+}
+// Swap light and dark. Done once per photo, and only if a white code may be there
+let from=null,flipped=null;
+function flip(g){if(from!==g){from=g;flipped=g.map(v=>255-v)}return flipped}
+// Try to read one code near a spot
+function one(g,W,H,cx,cy,sz){
+  const span=sz*1.5,f=PC/span,o=crop(g,W,H,cx,cy,span),back=q=>q.map((v,i)=>(i%2?cy:cx)+(v-PC/2)/f);
+  let best={};
+  for(const q0 of corners(o,tilt(o))){
+    const z0=side(q0),[edge,q]=climb(q0,v=>frame(o,PC,PC,v),[z0*.03,z0*.012],5);
+    const sizes=Object.keys(SZ).map(Number).map(N=>[dots(o,PC,PC,q,N)*(N===lastN?1.3:1),N]).sort((a,b)=>b[0]-a[0]).slice(0,2);
+    if(sizes[0][0]<edge*.13)continue; // plain text has no dotted sides: skip the slow part
+    for(const[,N]of sizes){
+      const mod=side(q)/N,[s,z]=fit(o,PC,PC,q,N,mod),b=border(o,PC,PC,z,N);
+      if(!may(b))continue;
+      let t=decode(o,PC,PC,z,N),e=z;
+      if(!t&&looks(b)){e=tune(o,PC,PC,z,N,mod);t=decode(o,PC,PC,e,N)}
+      if(t){lastN=N;return{t,q:back(e),n:N,s:1,b}}
+      const g=gaps(o,PC,PC,z,N),v=b[0]+b[1]+b[2]-3*g;if(!best.b||v>best.v)best={q:back(z),n:N,s,b,v,g};
+    }
+  }
+  return best;
+}
+// Three stages, so the middle one can be shared between workers
+return {
+  gs1,place,rs,mul,EX,SZ,
+  // g: gray bytes. Returns likely spots [x,y,size]
+  find(g,W,H){
+    const mx=Math.max(W,H),L=[];
+    for(const f of new Set([3600,2200,1300,750,420,240].map(v=>Math.max(1,mx/v)))){
+      const[a,w,h]=f===1?[g,W,H]:shrink(g,W,H,f);
+      for(const b of blobs(a,w,h)){const[x,y,z]=b.map(v=>v*f);
+        if(!L.some(o=>Math.hypot(o[0]-x,o[1]-y)<z*.15&&Math.abs(o[2]/z-1)<.22))L.push([x,y,z])}}
+    return L;
+  },
+  read(g,W,H,list,prog){
+    const out=[];let zs=[];
+    list.forEach(([x,y,z],i)=>{
+      const j=out.findIndex(o=>Math.hypot(o.x-x,o.y-y)<Math.max(o.z,z)*.6),md=zs.length>5?zs.slice().sort((a,b)=>a-b)[zs.length>>1]:0;
+      if(!(j>=0&&out[j].t)&&!(md&&(z>md*1.7||z<md*.6))){
+        const r=one(white(g,W,H,x,y,z)?flip(g):g,W,H,x,y,z);
+        if(r.t)zs.push(z);
+        if(r.t||isCode(r)){const o={x,y,z,...r};
+          if(j<0)out.push(o);else if(r.t||r.s>out[j].s)out[j]=o}
+      }
+      prog&&prog(i+1,list.length,out.filter(o=>o.t).length)});
+    return out;
+  },
+  // Second pass: with some codes read, their size and tilt are known, so look for more of the same
+  find2(g,W,H,out){
+    const rd=out.filter(o=>o.t);if(rd.length<2)return[];
+    const zs=rd.map(o=>side(o.q)).sort((a,b)=>a-b),md=zs[zs.length>>1],f=Math.max(1,md/44),[a,w,h]=f===1?[g,W,H]:shrink(g,W,H,f),z=md/f;
+    const integ=m=>{const I=new Int32Array((w+1)*(h+1));for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=m[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+s}}return I};
+    const mean=(I,x,y,r)=>{const x0=Math.max(0,x-r),y0=Math.max(0,y-r),x1=Math.min(w,x+r+1),y1=Math.min(h,y+r+1);return(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/((x1-x0)*(y1-y0))};
+    let I=integ(a);const m=new Uint8Array(w*h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)m[y*w+x]=Math.min(60,Math.abs(a[y*w+x]-mean(I,x,y,Math.round(z/8))));
+    I=integ(m);const R=Math.round(z/2),st=3,gw=Math.floor(w/st),gh=Math.floor(h/st),D=new Float32Array(gw*gh);
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)D[y*gw+x]=mean(I,x*st,y*st,R);
+    const ref=rd.map(o=>{const x=(o.q[0]+o.q[4])/2/f,y=(o.q[1]+o.q[5])/2/f;return mean(I,Math.round(x),Math.round(y),R)}).sort((p,q)=>p-q)[rd.length>>1],L=[],k=Math.max(2,Math.round(z*.3/st));
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const v=D[y*gw+x];if(v<ref*.4)continue;let ok=1;
+      for(let j=-k;j<=k&&ok;j++)for(let i=-k;i<=k;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=gw||Y>=gh)continue;const u=D[Y*gw+X];if(u>v||(u===v&&(j<0||(j===0&&i<0)))){ok=0;break}}
+      if(ok)L.push([x*st*f,y*st*f,md,v])}
+    for(const o of out)if(!o.t)L.push([(o.q[0]+o.q[4])/2,(o.q[1]+o.q[5])/2,md,999]);
+    return L.filter(([x,y])=>!rd.some(o=>Math.hypot((o.q[0]+o.q[4])/2-x,(o.q[1]+o.q[5])/2-y)<md*.5)).sort((p,q)=>q[3]-p[3]).slice(0,500);
+  },
+  read2(photo,W,H,list,prog,rd){
+    const SP=rd.map(o=>spread(photo,W,H,o.q,o.n)).sort((a,b)=>a-b),sp=SP[SP.length>>1];
+    const out=[],T=rd.map(o=>{const x=(o.q[0]+o.q[2]+o.q[4]+o.q[6])/4,y=(o.q[1]+o.q[3]+o.q[5]+o.q[7])/4;return{x,y,n:o.n,q:o.q.map((v,i)=>v-(i%2?y:x))}});
+    list.forEach(([x,y,z],i)=>{
+      const g=white(photo,W,H,x,y,z)?flip(photo):photo;
+      const nr=T.map(t=>[Math.hypot(t.x-x,t.y-y),t]).sort((a,b)=>a[0]-b[0]),use=nr.slice(0,2).map(v=>v[1]);
+      for(const n of new Set(T.map(t=>t.n)))if(!use.some(u=>u.n===n)){const v=nr.find(v=>v[1].n===n);if(v&&use.length<4)use.push(v[1])}
+      const S=[];
+      for(const t of use)for(let r=0;r<4;r++){const mod=side(t.q)/t.n,b=[];const Q=[0,1,2,3].flatMap(i=>{const j=(i+r)%4;return[t.q[2*j],t.q[2*j+1]]});
+        for(let u=-5;u<=5;u++)for(let v=-5;v<=5;v++){const q=Q.map((c,i)=>c+(i%2?y+v*mod:x+u*mod));b.push([score(g,W,H,q,t.n),q,t.n,mod])}
+        b.sort((p,q)=>q[0]-p[0]);S.push(b[0],b[1])}
+      S.sort((p,q)=>q[0]-p[0]);let best=null;
+      const c0=spread(g,W,H,S[0][1],S[0][2]);if(S[0][0]<c0*2.6*CM||c0<sp*.4){prog&&prog(i+1,list.length,out.filter(o=>o.t).length);return}
+      for(const[s0,q0,n,mod]of S.slice(0,5)){if(s0<S[0][0]*.6)break;
+        const[s,q]=fit(g,W,H,q0,n,mod),c=2.6*spread(g,W,H,q,n)||1,o={x,y,z,q,s:Math.min(1,s/c),n};
+        o.b=border(g,W,H,q,n);if(s<8||o.s<.3||!may(o.b)){continue}
+        let t=decode(g,W,H,q,n),e=q;if(!t&&o.s>.45){e=tune(g,W,H,q,n,mod);t=decode(g,W,H,e,n)}
+        if(t){best={...o,q:e,t,s:1};break}
+        if(!best||o.s>best.s)best=o}
+      if(best){if(!best.t)best.g=gaps(g,W,H,best.q,best.n);out.push(best)}
+      prog&&prog(i+1,list.length,out.filter(o=>o.t).length)});
+    return out;
+  },
+  // Join the parts, drop repeats, keep unread marks only where they look like a code
+  finish(parts){
+    const a=parts.flat().filter(o=>o.t||isCode(o)).sort((p,q)=>(q.t?1:0)-(p.t?1:0)||q.s-p.s);
+    const out=[];
+    const cen=q=>[(q[0]+q[2]+q[4]+q[6])/4,(q[1]+q[3]+q[5]+q[7])/4];
+    for(const o of a){const[x,y]=cen(o.q),z=side(o.q);
+      if(out.some(p=>{const[u,v]=cen(p.q);return Math.hypot(u-x,v-y)<side(p.q)*(o.t&&p.t?.5:1)}))continue;
+      out.push(o)}
+    return out;
+  }
+};
+}
+</script><script>
+{
+const $=i=>document.getElementById(i),KEY='box-count-1';
+const UK='box-units-1';let S={photos:[],man:{}},U={},busy=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(UK,JSON.stringify(U))}catch(e){}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.photos)S=o;U=JSON.parse(localStorage.getItem(UK))||{}}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function parse(t){
+  const o={};let i=0;if(t[0]==='\x1d')i=1;
+  while(i<t.length){
+    const a=t.slice(i,i+2),L={'01':14,'11':6,'13':6,'15':6,'17':6}[a];
+    if(L){o[a]=t.substr(i+2,L);i+=2+L}else{let j=t.indexOf('\x1d',i);if(j<0)j=t.length;o[a]=t.slice(i+2,j);i=j}
+    while(t[i]==='\x1d')i++;
+  }
+  return{g:o['01'],e:o['17']||'',l:o['10']||'No lot',s:o['21']||''};
+}
+// 270600 means the last day of June 2027
+function day(e){if(!/^\d{6}$/.test(e))return null;const y=2000+ +e.slice(0,2),m=+e.slice(2,4),d=+e.slice(4);return new Date(y,d?m-1:m,d,23,59)}
+const two=n=>String(n).padStart(2,'0'),fmt=d=>d?two(d.getMonth()+1)+'/'+d.getFullYear():'';
+function left(d){if(!d)return['',0];const n=new Date();if(d<n)return['Expired',1];
+  const days=Math.ceil((d-n)/864e5);if(days<60)return[days+' days left',1];
+  const m=Math.floor(days/30.44);return[m+' months left',m<6]}
+function tally(){
+  const seen=new Set(),G={};let dup=0,nos=0;
+  S.photos.forEach(p=>p.codes.forEach(t=>{const c=parse(t),k=[c.g,c.l,c.e].join('|');
+    if(c.s){const id=c.g+'|'+c.s;if(seen.has(id)){dup++;return}seen.add(id)}else nos++;
+    (G[k]=G[k]||{...c,k,n:0}).n++}));
+  for(const k in S.man)if(S.man[k]){const[g,l,e]=k.split('|');G[k]=G[k]||{g,l,e,k,n:0};G[k].m=S.man[k]}
+  const L=Object.values(G).map(x=>({...x,c:Math.max(0,x.n+(x.m||0)),d:day(x.e)})).sort((a,b)=>a.g<b.g?-1:a.g>b.g?1:(a.d||9e15)-(b.d||9e15));
+  return{L,dup,nos,T:L.reduce((a,x)=>a+x.c,0)};
+}
+const num=v=>{const t=String(v??'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/\D/g,'');return t===''?null:+t},nf=n=>n.toLocaleString('en-US');
+// Units in one lot, or null while units per box is missing
+const loose=x=>num((S.loose||{})[x.k])||0,qty=x=>U[x.g]>0?x.c*U[x.g]+loose(x):null,field=(x,f)=>f==='l'?x.l:f==='e'?fmt(x.d):qty(x)===null?'':String(qty(x));
+function calc(){
+  const{L,T}=tally(),all=L.length&&L.every(x=>qty(x)!==null);
+  $('total').textContent=nf(T);$('sum').textContent=(T===1?'box':'boxes')+(all?` = ${nf(L.reduce((a,x)=>a+qty(x),0))} units`:'');
+  document.querySelectorAll('.u').forEach(e=>e.classList.toggle('need',!(U[e.dataset.g]>0)));
+  document.querySelectorAll('.l').forEach(e=>{const x=L.find(y=>y.k===e.dataset.k);if(!x)return;const q=qty(x),l=loose(x);
+    e.querySelector('.big').textContent=q===null?'–':nf(q);e.querySelector('.how').textContent=q===null?'Type units per box first':`${x.c} × ${U[x.g]}${l?' + '+l:''}`;
+    e.querySelectorAll('.c').forEach(b=>{const v=field(x,b.dataset.f),done=v!==''&&(S.cp||{})[x.k+'|'+b.dataset.f]===v;b.textContent=done?'Copied':'Copy';b.classList.toggle('done',done)})});
+  save();
+}
+function draw(){
+  const{L,dup,nos}=tally(),g=[...new Set(L.map(x=>x.g))];
+  $('camL').textContent=S.photos.length?'Add photo':'Take photo';
+  $('list').innerHTML=g.map((id,gi)=>`<section class="g"><h2>GTIN ${esc(id)}</h2><div class="u" data-g="${esc(id)}"><label class="f" for="u${gi}"><span>Units per box<small>Tablets, vials or bottles in one box. If you count by box, type 1.</small></span><input type="text" inputmode="numeric" autocomplete="off" id="u${gi}" data-g="${esc(id)}" value="${U[id]||''}"></label></div>`+L.filter(x=>x.g===id).map((x,i)=>{const[r,bad]=left(x.d);
+const K=esc(x.k),B=f=>`<button class="c" data-c="${K}" data-f="${f}">Copy</button>`;
+    return`<div class="l" data-k="${K}"><div class="v"><span>Lot</span><b>${esc(x.l)}</b>${B('l')}</div><div class="v"><span>Exp</span><div><b>${fmt(x.d)||'–'}</b><small class="${bad?'x':''}">${x.d?r:'No expiry in code'}</small></div>${B('e')}</div><div class="v"><span>Qty</span><div><b class="big"></b><small class="how"></small></div>${B('q')}</div><div class="e"><div class="n"><button data-k="${K}" data-v="-1" aria-label="One box less">−</button><strong>${x.c}</strong><button data-k="${K}" data-v="1" aria-label="One box more">+</button><span>boxes</span></div><label class="f" for="o${gi}-${i}"><span>Loose</span><input type="text" inputmode="numeric" autocomplete="off" id="o${gi}-${i}" data-o="${K}" placeholder="0" value="${esc((S.loose||{})[x.k]||'')}"></label></div>${x.m?`<p>Boxes changed by hand: ${x.m>0?'+':''}${x.m}</p>`:''}</div>`}).join('')+'</section>').join('');
+  $('act').hidden=!L.length&&!S.photos.length;$('undo').disabled=!S.photos.length;
+  const p=S.photos[S.photos.length-1],w=[];
+  if(p&&p.un)w.push(`<b>${p.un} ${p.un===1?'box':'boxes'} not read in the last photo.</b> Move closer and add one more photo. Boxes already counted are not counted again.`);
+  if(p&&p.small)w.push('<b>Photo quality is low.</b> Use the original camera photo, not one from WhatsApp.');
+  if(nos)w.push(`<b>${nos} ${nos===1?'box has':'boxes have'} no serial number.</b> Do not photograph them twice. They would be counted twice.`);
+  $('warn').hidden=!w.length;$('warn').innerHTML=w.join('<br>');
+  calc();return{dup};
+}
+let pool=null;
+function workers(){
+  if(pool)return pool;
+  const src='const R=('+makeReader.toString()+')();onmessage=e=>{const{id,op,g,W,H,list,out,rd}=e.data,pr=(i,n,c)=>{if(i%4===0||i===n)postMessage({id,p:i,c})};const r=op==="find"?R.find(g,W,H):op==="find2"?R.find2(g,W,H,out):op==="read"?R.read(g,W,H,list,pr):R.read2(g,W,H,list,pr,rd);postMessage({id,r})}';
+  const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+  return pool=Array.from({length:Math.max(1,Math.min(6,(navigator.hardwareConcurrency||2)-1))},()=>new Worker(u));
+}
+let nid=0;
+function ask(w,m,prog){return new Promise((ok,no)=>{const id=++nid,h=e=>{if(e.data.id!==id)return;if(e.data.r){w.removeEventListener('message',h);ok(e.data.r)}else prog&&prog(e.data)};w.addEventListener('message',h);w.onerror=no;w.postMessage({...m,id})})}
+async function scan(g,W,H,prog){
+  const P=workers(),list=await ask(P[0],{op:'find',g,W,H});prog(.15,0);
+  const at=P.map(()=>({p:0,c:0}));
+  const parts=await Promise.all(P.map((w,i)=>ask(w,{op:'read',g,W,H,list:list.filter((_,j)=>j%P.length===i)},e=>{at[i]=e;prog(.15+.35*at.reduce((a,x)=>a+x.p,0)/Math.max(1,list.length),at.reduce((a,x)=>a+x.c,0))})));
+  const R=makeReader(),one=R.finish(parts),rd=one.filter(o=>o.t);if(rd.length<2)return one;
+  const l2=await ask(P[0],{op:'find2',g,W,H,out:one}),b2=P.map(()=>({p:0,c:0}));
+  const more=await Promise.all(P.map((w,i)=>ask(w,{op:'read2',g,W,H,rd,list:l2.filter((_,j)=>j%P.length===i)},e=>{b2[i]=e;prog(.5+.5*b2.reduce((a,x)=>a+x.p,0)/Math.max(1,l2.length),rd.length+b2.reduce((a,x)=>a+x.c,0))})));
+  return R.finish([one,...more]);
+}
+async function load(f){
+  if(self.createImageBitmap)try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){}
+  const im=new Image(),u=URL.createObjectURL(f);im.src=u;try{await im.decode()}finally{URL.revokeObjectURL(u)}return im;
+}
+async function files(fs){
+  if(busy||!fs.length)return;busy=true;$('bar').hidden=false;const B=$('bar').firstChild;let done='';
+  for(let q=0;q<fs.length;q++){
+    const tag=fs.length>1?`Photo ${q+1} of ${fs.length}: `:'';
+    try{
+      $('msg').textContent=tag+'Opening…';B.style.width='4%';
+      const im=await load(fs[q]),w0=im.width||im.naturalWidth,h0=im.height||im.naturalHeight,k=Math.min(1,4000/Math.max(w0,h0)),W=Math.round(w0*k),H=Math.round(h0*k);
+      const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);im.close?.(); // free the phone's memory
+      const d=x.getImageData(0,0,W,H).data,g=new Uint8Array(W*H);for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=(d[j]*77+d[j+1]*151+d[j+2]*28)>>8;
+      const r=await scan(g,W,H,(p,n)=>{B.style.width=(5+95*p)+'%';$('msg').textContent=tag+`Reading… ${n} boxes`});
+      const ok=r.filter(o=>o.t),before=tally().dup;
+      if(ok.length||r.length){S.photos.push({codes:ok.map(o=>o.t),un:r.length-ok.length,small:Math.max(w0,h0)<2600&&r.length>ok.length});
+        const{dup}=draw(),nd=dup-before;done=`${ok.length} boxes read`+(nd?`, ${nd} already counted before`:'')+'.';}
+      else done='No codes found. Move closer and use more light.';
+      mark(c,r);c.width=1;
+    }catch(e){pool?.forEach(w=>w.terminate());pool=null;done='Could not read this photo. Please try again.'}
+  }
+  $('msg').textContent=done;$('bar').hidden=true;busy=false;
+}
+function mark(c,r){
+  const v=$('cv'),k=Math.min(1,1500/Math.max(c.width,c.height));v.width=c.width*k;v.height=c.height*k;const x=v.getContext('2d');x.drawImage(c,0,0,v.width,v.height);
+  for(const o of r){const q=o.q.map(n=>n*k);x.beginPath();for(let i=0;i<8;i+=2)x.lineTo(q[i],q[i+1]);x.closePath();x.lineWidth=v.width/220;x.strokeStyle=o.t?'#12c95a':'#ff1f3d';x.stroke();
+    if(!o.t){const s=v.width/24;x.font='700 '+s+'px sans-serif';x.fillStyle='#ff1f3d';x.textAlign='center';x.fillText('?',(q[0]+q[4])/2,Math.min(q[1],q[3],q[5],q[7])-4)}}
+  $('see').hidden=false;
+}
+for(const i of['cam','pick'])$(i).addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';files(f)});
+$('list').addEventListener('input',e=>{const t=e.target,v=num(t.value);if(t.dataset.g){if(v>0)U[t.dataset.g]=v;else delete U[t.dataset.g]}else if(t.dataset.o){S.loose=S.loose||{};S.loose[t.dataset.o]=v||''}calc()});
+// Direct copy that also works inside apps that block the newer clipboard call
+function quick(t){
+  let hit=false;const h=e=>{e.clipboardData.setData('text/plain',t);e.preventDefault();e.stopImmediatePropagation();hit=true};
+  const a=document.createElement('textarea'),y=scrollY;a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+  document.body.append(a);document.addEventListener('copy',h,true);
+  try{a.focus({preventScroll:true});a.select();a.setSelectionRange(0,t.length);hit=document.execCommand('copy')&&hit}catch(e){hit=false}
+  document.removeEventListener('copy',h,true);a.remove();scrollTo(0,y);return hit;
+}
+async function copy(k,f){
+  const x=tally().L.find(y=>y.k===k);if(!x)return;
+  if(f==='q'&&qty(x)===null){const i=document.querySelector(`input[data-g="${CSS.escape(x.g)}"]`);i.focus();i.scrollIntoView({block:'center'});return}
+  const t=field(x,f);if(!t)return;try{if(!quick(t))await navigator.clipboard.writeText(t);$('paste').hidden=true;S.cp={...S.cp,[k+'|'+f]:t};calc()}catch(e){$('paste').hidden=false;$('txt').value=t;$('txt').focus();$('txt').select()}
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c)return copy(b.dataset.c,b.dataset.f);const k=b.dataset.k,v=+b.dataset.v,x=tally().L.find(y=>y.k===k);if(v<0&&!x.c)return;S.man[k]=(S.man[k]||0)+v;draw()});
+$('undo').onclick=()=>{if(busy)return;S.photos.pop();$('see').hidden=true;draw();$('msg').textContent='Last photo removed.'};
+let arm=0;
+$('new').onclick=()=>{if(busy)return;if(!arm){$('new').textContent='Sure? Tap to clear';arm=setTimeout(()=>{arm=0;$('new').textContent='New item'},3500);return}
+  clearTimeout(arm);arm=0;$('new').textContent='New item';S={photos:[],man:{}};$('see').hidden=true;$('paste').hidden=true;draw();$('msg').textContent='Ready for the next item.'};
+draw();
+
+// Home screen tip: hidden once installed or closed
+const seen=()=>{try{return localStorage.getItem('box-tip-1')}catch(e){return 1}},hide=()=>{$('tip').hidden=true;try{localStorage.setItem('box-tip-1','1')}catch(e){}};
+const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iPhone|iPad|iPod/.test(navigator.userAgent),droid=/Android/.test(navigator.userAgent);
+if(!app&&(ios||droid)){
+  $('how').innerHTML='<b>Keep it on your phone like an app.</b> '+(ios?'Open this page in Safari, tap Share, then Add to Home Screen.':'Tap the menu (three dots), then Add to Home screen.');
+  $('tip').hidden=!!seen();$('foot').hidden=false;
+}
+$('ok').onclick=hide;addEventListener('appinstalled',hide);
+let ask1=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask1=e;$('add').hidden=false});
+const put=async()=>{if(!ask1){$('tip').hidden=false;$('tip').scrollIntoView({block:'center'});return}ask1.prompt();const r=await ask1.userChoice;ask1=null;$('add').hidden=true;if(r.outcome==='accepted'){hide();$('foot').hidden=true}};
+$('add').onclick=$('put').onclick=put;
+
+// Works with no internet, and looks for a new version when it is opened
+let last=0;
+async function check(){
+  if(Date.now()-last<6e5)return;last=Date.now();
+  try{
+    const r=await fetch('index.html?u='+last,{cache:'no-store'});if(!r.ok)return;
+    const t=await r.text(),box=await caches.open('box-counter'),old=await box.match('index.html');
+    if(!t.includes('makeReader')||!t.trimEnd().endsWith('</html>')||!old||await old.text()===t)return;
+    await box.put('index.html',new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}));$('up').hidden=false;
+  }catch(e){last=0} // no internet: try again next time
+}
+$('up').onclick=()=>{if(!busy)location.reload()};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(check).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+}
+}
+</script></body></html>

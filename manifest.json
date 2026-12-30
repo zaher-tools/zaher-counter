@@ -1,0 +1,17 @@
+{
+  "name": "Zaher Counter",
+  "short_name": "Zaher Counter",
+  "description": "Count medicine boxes from a photo, by lot and expiry.",
+  "author": "Zaher",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08705f",
+  "theme_color": "#08705f",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
